@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>URE-CAIEIRAS | Observação de Melhora Educacional</title>
+  <!-- Firebase e Chart.js -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: linear-gradient(145deg, #0a2f6c 0%, #041a3a 100%); min-height: 100vh; padding: 20px; color: #1e293b; }
+    .main-container { max-width: 1400px; margin: 0 auto; background: #0f1a24; border-radius: 48px; padding: 20px; box-shadow: 0 30px 35px rgba(0,0,0,0.5), inset 0 1px 4px rgba(255,255,200,0.1); border: 1px solid #d32f2f; }
+    .header { display: flex; justify-content: space-between; align-items: center; background: rgba(10, 47, 108, 0.85); backdrop-filter: blur(4px); padding: 12px 24px; border-radius: 60px; margin-bottom: 25px; flex-wrap: wrap; gap: 15px; }
+    .logo-area { display: flex; align-items: center; gap: 12px; }
+    .logo-area img { max-height: 50px; width: auto; background: white; border-radius: 12px; padding: 4px; }
+    .logo-area span { font-size: 1.2rem; font-weight: 600; color: #ffec9e; }
+    .title-badge { background: #d32f2f; color: white; padding: 6px 18px; border-radius: 3rem; font-weight: bold; letter-spacing: 1px; font-size: 0.9rem; }
+    .tabs-nav { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1.8rem 0; background: rgba(255,255,255,0.05); padding: 0.8rem 1rem; border-radius: 60px; }
+    .tab-btn { background: transparent; border: none; padding: 0.7rem 1.4rem; font-size: 0.95rem; font-weight: 600; cursor: pointer; border-radius: 40px; color: #e2e8f0; font-family: 'Inter', sans-serif; transition: 0.2s; }
+    .tab-btn i { margin-right: 8px; }
+    .tab-btn:hover { background: rgba(211, 47, 47, 0.3); color: white; }
+    .tab-btn.active { background: #d32f2f; color: white; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+    .tab-content { display: none; animation: fadeIn 0.3s ease; }
+    .tab-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px);} to { opacity: 1; transform: translateY(0);} }
+    .card { background: white; border-radius: 32px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 8px 20px rgba(0,0,0,0.2); border: 1px solid #e0e4e9; }
+    .info-box { background: #eef3fb; border-left: 5px solid #d32f2f; padding: 1rem 1.2rem; border-radius: 20px; margin: 1rem 0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.8rem; }
+    .kpi { background: #f8fafc; border-radius: 20px; text-align: center; padding: 1rem; margin-top: 0.8rem; }
+    .kpi h3, .kpi h4 { font-size: 0.9rem; color: #64748b; margin-bottom: 0.3rem; }
+    .kpi p { font-size: 1.4rem; font-weight: 800; color: #0a2f6c; margin: 0; }
+    .farol { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; }
+    .f-verde { background: #22c55e; }
+    .f-amarelo { background: #eab308; }
+    .f-vermelho { background: #ef4444; }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.9rem; background: white; border-radius: 16px; overflow: hidden; }
+    th, td { padding: 0.7rem; border-bottom: 1px solid #e5e7eb; text-align: left; }
+    th { background: #0a2f6c; color: white; font-weight: 600; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 40px; border: 1px solid #cbd5e1; font-size: 0.9rem; font-family: 'Inter', sans-serif; }
+    .btn { background: linear-gradient(135deg, #0a2f6c, #052050); color: white; border: none; border-radius: 60px; padding: 8px 20px; font-weight: 600; cursor: pointer; transition: 0.1s linear; display: inline-flex; align-items: center; gap: 6px; }
+    .btn:hover { background: #d32f2f; transform: translateY(-2px); }
+    .btn-del { background: #ef4444; }
+    .btn-del:hover { background: #b91c1c; }
+    .badge { padding: 0.2rem 0.6rem; border-radius: 30px; font-size: 0.7rem; font-weight: 600; color: white; }
+    .bg-abaixodobásico { background: #ef4444; }
+    .bg-básico { background: #eab308; color: #1f2937; }
+    .bg-proficiente { background: #22c55e; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: #1f2937; color: white; padding: 12px 20px; border-radius: 40px; display: none; z-index: 1000; font-size: 0.9rem; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+    footer { text-align: center; margin-top: 2rem; padding: 1rem; color: #b4c8e0; font-size: 0.8rem; border-top: 1px solid #2c4c6e; }
+    .improvement-section { background: #f0fdf4; border-radius: 24px; padding: 1rem; margin-top: 1rem; border-left: 6px solid #22c55e; }
+    .improvement-section h4 { margin-bottom: 0.5rem; color: #166534; }
+    .student-list { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+    .student-tag { background: white; border-radius: 40px; padding: 0.2rem 0.8rem; font-size: 0.8rem; border: 1px solid #bbf7d0; color: #14532d; }
+    .char-counter { text-align: right; font-size: 0.75rem; color: #64748b; margin-top: 4px; }
+    .model-btn { margin-top: 8px; background: #2c5f8a; }
+    .filtro-card { background: #f1f5f9; border-radius: 24px; padding: 1rem; margin-bottom: 1rem; }
+    .datalist-input { width: 100%; }
+    @media (max-width: 700px) { .main-container { padding: 12px; } .tabs-nav { overflow-x: auto; flex-wrap: nowrap; } .tab-btn { white-space: nowrap; padding: 0.5rem 1rem; } .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+    @media print {
+      body { background: white; padding: 0; margin: 0; }
+      .main-container { background: white; padding: 10px; box-shadow: none; border: none; }
+      .tabs-nav, .header .title-badge, .btn, footer, .toast { display: none !important; }
+      .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+      .kpi { border: 1px solid #ddd; }
+      table { border: 1px solid #ccc; }
+      th { background: #e2e8f0; color: black; }
+    }
+  </style>
+</head>
+<body>
+<div class="main-container">
+  <div class="header">
+    <div class="logo-area">
+      <img src="https://i.ibb.co/0p01LzxB/logo3de.jpg" alt="Logo SEDUC">
+      <span>URE-CAIEIRAS | Melhora Educacional</span>
+    </div>
+    <div class="title-badge"><i class="fas fa-chart-line"></i> ADD ↔ Prova Paulista 1° Bim</div>
+  </div>
+
+  <div class="tabs-nav">
+    <button class="tab-btn active" data-tab="dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</button>
+    <button class="tab-btn" data-tab="meta"><i class="fas fa-edit"></i> Meta-Análise</button>
+    <button class="tab-btn" data-tab="intervencao"><i class="fas fa-calendar-check"></i> Plano de Intervenção (Dia D)</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard" class="tab-content active">
+    <div class="info-box">
+      <i class="fas fa-info-circle"></i> <strong>Referência de equivalência SEE-SP (3 níveis):</strong>
+      <ul style="margin: 0.5rem 0 0 1.2rem;">
+        <li><strong>Abaixo do Básico</strong> → desempenho muito baixo (ex: 6º ano ≈ 1º/2º ano do Fundamental; 1ª série EM ≈ abaixo do 6º ano; 3ª série EM ≈ abaixo da 1ª série).</li>
+        <li><strong>Básico</strong> → aprendizagem parcial, próximo ao esperado.</li>
+        <li><strong>Proficiente</strong> → domínio adequado da aprendizagem.</li>
+        <li><strong>Farol:</strong> 🟢 Melhora (ADD → PP evoluiu) &nbsp;|&nbsp; 🟡 Estagnou &nbsp;|&nbsp; 🔴 Piora</li>
+        <li><strong>Classificação da Prova Paulista:</strong> Abaixo &lt;35% | Básico 35% a 84% | Proficiente ≥85%</li>
+      </ul>
+    </div>
+    <div class="form-grid" style="margin-bottom: 1rem;">
+      <div class="datalist-input">
+        <input list="escolasList" id="filterEscolaInput" placeholder="Digite parte da escola" oninput="loadDashboard()">
+        <datalist id="escolasList"></datalist>
+      </div>
+      <div class="datalist-input">
+        <input list="anosList" id="filterAnoInput" placeholder="Digite parte do ano/série" oninput="loadDashboard()">
+        <datalist id="anosList"></datalist>
+      </div>
+      <div class="datalist-input">
+        <input list="turmasList" id="filterTurmaInput" placeholder="Digite parte da turma" oninput="loadDashboard()">
+        <datalist id="turmasList"></datalist>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3><i class="fas fa-book-open"></i> Língua Portuguesa</h3>
+        <div class="kpi"><h4>Abaixo do Básico</h4><p id="kpiLP_Abaixo">-</p></div>
+        <div class="kpi"><h4>Farol Evolução</h4><p id="kpiLP_Farol">-</p></div>
+        <div class="kpi"><h4>Perfil Turma</h4><p id="kpiLP_Perfil" style="font-weight:600;">-</p></div>
+      </div>
+      <div class="card">
+        <h3><i class="fas fa-calculator"></i> Matemática</h3>
+        <div class="kpi"><h4>Abaixo do Básico</h4><p id="kpiMT_Abaixo">-</p></div>
+        <div class="kpi"><h4>Farol Evolução</h4><p id="kpiMT_Farol">-</p></div>
+        <div class="kpi"><h4>Perfil Turma</h4><p id="kpiMT_Perfil" style="font-weight:600;">-</p></div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card"><h3><i class="fas fa-chart-pie"></i> Distribuição Status ADD (LP)</h3><canvas id="chartStatusLP"></canvas></div>
+      <div class="card"><h3><i class="fas fa-chart-pie"></i> Distribuição Status ADD (MT)</h3><canvas id="chartStatusMT"></canvas></div>
+      <div class="card"><h3><i class="fas fa-chart-bar"></i> Média Prova Paulista (LP)</h3><canvas id="chartMediaLP"></canvas></div>
+      <div class="card"><h3><i class="fas fa-chart-bar"></i> Média Prova Paulista (MT)</h3><canvas id="chartMediaMT"></canvas></div>
+    </div>
+    <div class="card">
+      <h3><i class="fas fa-trophy"></i> Estudantes com Melhora por Disciplina</h3>
+      <div class="grid-3">
+        <div class="improvement-section" style="border-left-color: #22c55e;"><h4><i class="fas fa-book-open"></i> Melhora em LP</h4><div id="melhoraLPList" class="student-list">---</div></div>
+        <div class="improvement-section" style="border-left-color: #eab308;"><h4><i class="fas fa-calculator"></i> Melhora em MT</h4><div id="melhoraMTList" class="student-list">---</div></div>
+        <div class="improvement-section" style="border-left-color: #3b82f6;"><h4><i class="fas fa-star"></i> Melhora em Ambas</h4><div id="melhoraAmbasList" class="student-list">---</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3><i class="fas fa-table-list"></i> Detalhamento Individual e Farol</h3>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Escola / Turma</th>
+              <th>Estudante</th>
+              <th>Equiv. LP</th>
+              <th>Status ADD LP</th>
+              <th>Farol LP</th>
+              <th>Equiv. MT</th>
+              <th>Status ADD MT</th>
+              <th>Farol MT</th>
+              <th>PP LP%</th>
+              <th>PP MT%</th>
+            </tr>
+          </thead>
+          <tbody id="dashTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- META-ANÁLISE -->
+  <div id="meta" class="tab-content">
+    <div class="card">
+      <h3 id="formTitle"><i class="fas fa-plus-circle"></i> Cadastro / Edição de Estudante</h3>
+      <form id="studentForm" class="form-grid">
+        <input type="hidden" id="docId">
+        <select id="sEscola" required><option value="">Selecione a Escola</option></select>
+        <select id="sAno" required><option value="">Ano/Série</option></select>
+        <select id="sTurma" required><option value="">Turma</option></select>
+        <input type="text" id="sProfessor" placeholder="Professor" required>
+        <input type="text" id="sNome" placeholder="Nome do Estudante" required>
+        <input type="text" id="sAddLPeq" placeholder="Equivalência LP (ex: 1º ano)">
+        <select id="sAddLPstatus" required><option value="">Selecione o status LP</option><option>Abaixo do Básico</option><option>Básico</option><option>Proficiente</option></select>
+        <input type="text" id="sAddMTeq" placeholder="Equivalência MT (ex: 2º ano)">
+        <select id="sAddMTstatus" required><option value="">Selecione o status MT</option><option>Abaixo do Básico</option><option>Básico</option><option>Proficiente</option></select>
+        <input type="number" id="sPPLP" min="0" max="100" step="0.1" placeholder="Prova Paulista LP (%)">
+        <input type="number" id="sPPMT" min="0" max="100" step="0.1" placeholder="Prova Paulista MT (%)">
+        <textarea id="sObs" placeholder="Observações" rows="2"></textarea>
+        <div style="grid-column: 1/-1; display: flex; gap: 12px; flex-wrap: wrap;">
+          <button type="submit" class="btn"><i class="fas fa-save"></i> Salvar Registro</button>
+          <button type="button" class="btn" style="background:#64748b" onclick="resetForm()"><i class="fas fa-eraser"></i> Limpar</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3><i class="fas fa-cloud-upload-alt"></i> Inserção em Lote (CSV via texto)</h3>
+      <div style="margin-bottom: 1rem;">
+        <label>Cole os dados no formato CSV (sem cabeçalho):<br>
+        <small>Formato: escola,ano,turma,professor,nome,eqLP,statusLP,eqMT,statusMT,ppLP,ppMT,obs</small><br>
+        <small>statusLP/statusMT: "Abaixo do Básico", "Básico" ou "Proficiente"</small>
+        </label>
+        <textarea id="bulkData" rows="6" placeholder="JARDIM DAS ROSAS,6° Ano,A,Miro Carvalho,ALYCE VITORIA,,Abaixo do Básico,,Básico,45,30,&#10;AFONSO MORENO,1ª Série,B,Prof. Souza,Ana Costa,,Proficiente,,Proficiente,85,90,"></textarea>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button class="btn" onclick="inserirEmLote()"><i class="fas fa-database"></i> Inserir em Lote</button>
+        <button class="btn" style="background:#64748b;" onclick="limparCampoLote()"><i class="fas fa-trash-alt"></i> Limpar Campo</button>
+      </div>
+      <div id="loteFeedback" style="margin-top: 10px; font-size: 0.8rem; color: #2c5f8a;"></div>
+    </div>
+
+    <div class="card">
+      <h3><i class="fas fa-chalkboard-user"></i> Descritor / Habilidade com menor índice de acerto (Prova Paulista 1° Bim)</h3>
+      <div class="form-grid" style="margin-top: 12px;">
+        <select id="descritorEscola" onchange="carregarDescritor()"><option value="">Todas as Escolas</option></select>
+        <select id="descritorAno" onchange="carregarDescritor()"><option value="">Todos os Anos</option></select>
+        <select id="descritorTurma" onchange="carregarDescritor()"><option value="">Todas as Turmas</option></select>
+        <textarea id="descritorTexto" rows="2" placeholder="Ex: D13 - Interpretar gráficos; Habilidade EF07MA33 - baixo desempenho"></textarea>
+        <div><button class="btn" onclick="salvarDescritor()"><i class="fas fa-save"></i> Salvar / Atualizar Descritor</button></div>
+      </div>
+      <div style="margin-top: 1rem;">
+        <label><strong><i class="fas fa-list"></i> Descritores já cadastrados (clique para editar):</strong></label>
+        <select id="listaDescritores" onchange="carregarDescritorPorSelecao()"><option value="">-- Selecione um descritor para editar --</option></select>
+        <button class="btn" style="background:#2c5f8a; margin-top: 8px;" onclick="recarregarListaDescritores()"><i class="fas fa-sync-alt"></i> Recarregar lista</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><i class="fas fa-print"></i> Gerar Boletim da Turma</h3>
+      <div class="form-grid">
+        <div class="datalist-input">
+          <input list="escolasBoletimList" id="boletimEscolaInput" placeholder="Selecione a Escola">
+          <datalist id="escolasBoletimList"></datalist>
+        </div>
+        <div class="datalist-input">
+          <input list="anosBoletimList" id="boletimAnoInput" placeholder="Selecione o Ano/Série">
+          <datalist id="anosBoletimList"></datalist>
+        </div>
+        <div class="datalist-input">
+          <input list="turmasBoletimList" id="boletimTurmaInput" placeholder="Selecione a Turma">
+          <datalist id="turmasBoletimList"></datalist>
+        </div>
+        <button class="btn" onclick="gerarBoletim()" style="background:#0f5c3e;"><i class="fas fa-print"></i> Gerar Boletim (Turma filtrada)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><i class="fas fa-filter"></i> Filtrar Registros de Estudantes</h3>
+      <div class="filtro-card">
+        <div class="form-grid">
+          <div class="datalist-input">
+            <input list="escolasRegistroList" id="filtroRegistroEscolaInput" placeholder="Escola (parte do nome)" oninput="filtrarRegistros()">
+            <datalist id="escolasRegistroList"></datalist>
+          </div>
+          <div class="datalist-input">
+            <input list="anosRegistroList" id="filtroRegistroAnoInput" placeholder="Ano/Série (parte do texto)" oninput="filtrarRegistros()">
+            <datalist id="anosRegistroList"></datalist>
+          </div>
+          <div class="datalist-input">
+            <input list="turmasRegistroList" id="filtroRegistroTurmaInput" placeholder="Turma (parte do texto)" oninput="filtrarRegistros()">
+            <datalist id="turmasRegistroList"></datalist>
+          </div>
+          <button class="btn" onclick="limparFiltrosRegistros()" style="background:#64748b;"><i class="fas fa-eraser"></i> Limpar Filtros</button>
+        </div>
+      </div>
+      <h3><i class="fas fa-database"></i> Registros</h3>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Escola</th>
+              <th>Ano</th>
+              <th>Turma</th>
+              <th>Professor</th>
+              <th>Estudante</th>
+              <th>ADD LP</th>
+              <th>ADD MT</th>
+              <th>PP LP%</th>
+              <th>PP MT%</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="crudTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLANO DE INTERVENÇÃO DIA D -->
+  <div id="intervencao" class="tab-content">
+    <div class="card">
+      <h3><i class="fas fa-plus-circle"></i> Novo Plano de Intervenção</h3>
+      <form id="intervencaoForm" class="form-grid">
+        <input type="hidden" id="intervencaoId">
+        <select id="iEscola" required><option value="">Selecione a Escola</option></select>
+        <select id="iAno" required><option value="">Selecione o Ano/Série</option></select>
+        <select id="iTurma" required><option value="">Selecione a Turma</option></select>
+        <input type="text" id="iProfessor" placeholder="Professor" required>
+        <select id="iDisciplina" required><option value="">Selecione a Disciplina</option><option>Língua Portuguesa</option><option>Matemática</option></select>
+        <input type="text" id="iDescritor" placeholder="Questão/Descritor de menor acerto" required>
+        <input type="text" id="iAula" placeholder="Aula relacionada com o menor índice de acerto" required>
+        <input type="text" id="iAprendizagem" placeholder="Aprendizagem essencial em foco dessa aula" required>
+        <div class="form-grid" style="grid-column: 1/-1;">
+          <label>Período previsto para execução (dia D):</label>
+          <div style="display: flex; gap: 10px;"><input type="date" id="iDataInicio" required style="flex:1"> <span>até</span> <input type="date" id="iDataFim" required style="flex:1"></div>
+        </div>
+        <div style="grid-column: 1/-1;">
+          <label>Descritivo do Plano (máx. 1000 caracteres):</label>
+          <textarea id="iDescricao" rows="10" maxlength="1000" placeholder="1) Objetivo:..."></textarea>
+          <div class="char-counter"><span id="caracteresRestantes">1000</span> caracteres restantes</div>
+          <button type="button" class="btn model-btn" onclick="inserirModeloDescricao()"><i class="fas fa-file-alt"></i> Inserir Modelo</button>
+        </div>
+        <div style="grid-column: 1/-1; display: flex; gap: 12px;">
+          <button type="submit" class="btn"><i class="fas fa-save"></i> Salvar Plano</button>
+          <button type="button" class="btn" style="background:#64748b" onclick="resetIntervencaoForm()"><i class="fas fa-eraser"></i> Limpar</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3><i class="fas fa-filter"></i> Filtrar Planos de Intervenção</h3>
+      <div class="filtro-card">
+        <div class="form-grid">
+          <div class="datalist-input">
+            <input list="escolasPlanoList" id="filtroPlanoEscolaInput" placeholder="Escola (parte do nome)" oninput="filtrarPlanos()">
+            <datalist id="escolasPlanoList"></datalist>
+          </div>
+          <div class="datalist-input">
+            <input list="anosPlanoList" id="filtroPlanoAnoInput" placeholder="Ano/Série (parte do texto)" oninput="filtrarPlanos()">
+            <datalist id="anosPlanoList"></datalist>
+          </div>
+          <div class="datalist-input">
+            <input list="turmasPlanoList" id="filtroPlanoTurmaInput" placeholder="Turma (parte do texto)" oninput="filtrarPlanos()">
+            <datalist id="turmasPlanoList"></datalist>
+          </div>
+          <button class="btn" onclick="limparFiltrosPlanos()" style="background:#64748b;"><i class="fas fa-eraser"></i> Limpar Filtros</button>
+        </div>
+      </div>
+      <h3><i class="fas fa-list-alt"></i> Planos de Intervenção Cadastrados</h3>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Escola</th>
+              <th>Ano</th>
+              <th>Turma</th>
+              <th>Professor</th>
+              <th>Disciplina</th>
+              <th>Descritor</th>
+              <th>Período</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="intervencaoTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <footer><i class="fas fa-university"></i> URE-CAIEIRAS | Sistema de Observação de Melhora Educacional - ADD x Prova Paulista 1° Bim</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyBrjM1C840QnWGQIrInvCAjnNBQuSVqy78",
+    authDomain: "financeiroescola-587af.firebaseapp.com",
+    projectId: "financeiroescola-587af",
+    storageBucket: "financeiroescola-587af.firebasestorage.app",
+    messagingSenderId: "55720778459",
+    appId: "1:55720778459:web:0bdd1d9acdd2d4bf398afe"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+
+  const escolasOficiais = [
+    "ADAIL JARBAS DUCLOS", "AFONSO MORENO", "ALADINO POLON", "ALBERTO GRAF CAPITAO",
+    "ALBINO FIORE", "ALFRIED THEODOR WEISZFLOG", "ANA MARIA GARRIDO ORLANDIN PROFA",
+    "APARECIDO ROBERTO TONELLOTTI PROFESSOR", "ARMANDO SESTINI", "ARTHUR WEINGRILL",
+    "AZEVEDO SOARES", "BAIRRO DO ITAIM", "BAIRRO JUNDIAIZINHO", "BELEM DA SERRA",
+    "BENEDITO APARECIDO TAVARES PROF", "BENEDITO FAGUNDES MARQUES", "BUENO DE AZEVEDO FILHO PROF",
+    "CARLOS AUGUSTO DE PADUA FLEURY PROF", "CELESTINA VALENTE LENGENFELDER PROFA",
+    "CHACARA CAMPONESA JARDIM VASSOURAS", "DOMINGOS CAMBIAGHI PROF", "DR. MARIO TOLEDO DE MORAES",
+    "DR. NELSON MANZANARES", "ELCIO JOSE PEREIRA COTRIM PROF", "ELVIRA PARADA MANGA PROFA",
+    "FRANCISCO GONCALVES VIEIRA PROF", "HERMELINA DE ALBUQUERQUE PASSARELLA PROFA",
+    "IRACI SARTORI VIEIRA DA SILVA PROFA", "ISAIAS LUIZ MATIAZZO", "ISAURA DE MIRANDA BOTTO PROFA",
+    "ISAURA VALENTINI HANSER PROFA", "IVONE DOS ANJOS DA SILVA CAMPOS PROFA", "JARDIM ALEGRIA II",
+    "JARDIM DAS ROSAS", "JARDIM SAO FRANCISCO", "JARDIM SILVIA II", "JOAQUIM MARQUES DA SILVA SOBRINHO TTE",
+    "JOCIMARA VIEIRA DA SILVA PROFA", "JOSE CARLOS DA SILVA JUNIOR", "JOSE DE BARROS MARTINS EDITOR",
+    "JOSE PARADA PROFESSOR", "JOSE ROBERTO MELCHIOR DR", "KATIA MARIA TARIFA LEME TONELLI PROFA",
+    "LENITA CORREA CAMARGO PROFA", "LUIZ ALEXANDRE DOS SANTOS VEREADOR", "LYDIA SCALET WALKER PROFA",
+    "MARIA ZEZA GOMES DE OLIVEIRA", "NAIR HANNICKEL ROMARO", "NIDE ZAIM CARDOSO PROFA",
+    "ODARICO OLIVEIRA NASCIMENTO PROF", "OLINDO DARTORA DR", "OTTO WEISZFLOG", "OZILDE ALBUQUERQUE PASSARELLA DR",
+    "PARQUE CENTO E VINTE II", "PAULO DUARTE", "PEDRO GALRAO DO NASCIMENTO", "PEDRO LELIS DE SOUZA PREFEITO",
+    "PEDRO PAULO DE AGUIAR", "PIETRO PETRI", "RITUCO MITANI PROFA", "ROGERIO LEVORIN PROF", "SUZANA DIAS",
+    "ULYSSES SANCHES RAMIRES PROF", "VINCENZO LOBASSI", "WALTER RIBAS DE ANDRADE PROF EE", "WALTHER WEISZFLOG",
+    "ZILTON BICUDO PROF"
+  ];
+  const anosSeries = ["5° Ano","6° Ano","7° Ano","8° Ano","9° Ano","1ª Série","2ª Série","3ª Série"];
+  const turmasLista = ["A","B","C","D","E","F","G","H"];
+
+  function normalizeString(str) {
+    return str.toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+  function matchesFilter(valor, filtro) {
+    if (!filtro) return true;
+    return normalizeString(valor).includes(normalizeString(filtro));
+  }
+
+  function preencherDatalists() {
+    const lists = ['escolasList', 'escolasRegistroList', 'escolasBoletimList', 'escolasPlanoList'];
+    lists.forEach(id => {
+      const d = document.getElementById(id);
+      if (d) d.innerHTML = escolasOficiais.map(v => `<option value="${v}">`).join('');
+    });
+    const anosLists = ['anosList', 'anosRegistroList', 'anosBoletimList', 'anosPlanoList'];
+    anosLists.forEach(id => {
+      const d = document.getElementById(id);
+      if (d) d.innerHTML = anosSeries.map(v => `<option value="${v}">`).join('');
+    });
+    const turmasLists = ['turmasList', 'turmasRegistroList', 'turmasBoletimList', 'turmasPlanoList'];
+    turmasLists.forEach(id => {
+      const d = document.getElementById(id);
+      if (d) d.innerHTML = turmasLista.map(v => `<option value="${v}">`).join('');
+    });
+  }
+
+  function initDropdowns() {
+    const fill = (id, arr, addEmpty=true) => {
+      const s = document.getElementById(id);
+      if(!s) return;
+      s.innerHTML = addEmpty ? '<option value="">Selecione</option>' : '';
+      arr.forEach(v => s.innerHTML += `<option value="${v}">${v}</option>`);
+    };
+    fill('sEscola', escolasOficiais);
+    fill('sAno', anosSeries);
+    fill('sTurma', turmasLista);
+    fill('descritorEscola', ['', ...escolasOficiais]);
+    fill('descritorAno', ['', ...anosSeries]);
+    fill('descritorTurma', ['', ...turmasLista]);
+    fill('iEscola', escolasOficiais);
+    fill('iAno', anosSeries);
+    fill('iTurma', turmasLista);
+  }
+
+  function getFarol(addStatus, ppPct) {
+    if(!addStatus || ppPct === null || ppPct === undefined || ppPct === "") return { cor: 'gray', texto: 'S/D' };
+    ppPct = parseFloat(ppPct);
+    const ordem = ["Abaixo do Básico", "Básico", "Proficiente"];
+    let idxEsperado = ordem.indexOf(addStatus);
+    if(idxEsperado === -1) idxEsperado = 0;
+    let idxReal = ppPct < 35 ? 0 : ppPct < 85 ? 1 : 2;
+    if(idxReal > idxEsperado) return { cor: 'f-verde', texto: 'Melhora' };
+    if(idxReal < idxEsperado) return { cor: 'f-vermelho', texto: 'Piora' };
+    return { cor: 'f-amarelo', texto: 'Estagnou' };
+  }
+
+  let chartStatusLP, chartStatusMT, chartMediaLP, chartMediaMT;
+
+  // ========== DASHBOARD COM TABELA CORRIGIDA ==========
+  async function loadDashboard() {
+    const escolaFiltro = document.getElementById('filterEscolaInput').value;
+    const anoFiltro = document.getElementById('filterAnoInput').value;
+    const turmaFiltro = document.getElementById('filterTurmaInput').value;
+    const snap = await db.collection('ure_caieiras').get();
+    const data = [];
+    snap.forEach(doc => {
+      const d = doc.data();
+      if (escolaFiltro && !matchesFilter(d.escola, escolaFiltro)) return;
+      if (anoFiltro && !matchesFilter(d.anoSerie, anoFiltro)) return;
+      if (turmaFiltro && !matchesFilter(d.turma, turmaFiltro)) return;
+      const flp = getFarol(d.addLPstatus, d.ppLP);
+      const fmt = getFarol(d.addMTstatus, d.ppMT);
+      d.farolLP = flp; d.farolMT = fmt;
+      data.push(d);
+    });
+
+    let total = data.length;
+    let abaixoLP = 0, abaixoMT = 0;
+    let melhoraLP = 0, estagnouLP = 0, pioraLP = 0;
+    let melhoraMT = 0, estagnouMT = 0, pioraMT = 0;
+
+    data.forEach(d => {
+      if(d.addLPstatus === "Abaixo do Básico") abaixoLP++;
+      if(d.addMTstatus === "Abaixo do Básico") abaixoMT++;
+      if(d.farolLP.texto === 'Melhora') melhoraLP++;
+      else if(d.farolLP.texto === 'Estagnou') estagnouLP++;
+      else if(d.farolLP.texto === 'Piora') pioraLP++;
+      if(d.farolMT.texto === 'Melhora') melhoraMT++;
+      else if(d.farolMT.texto === 'Estagnou') estagnouMT++;
+      else if(d.farolMT.texto === 'Piora') pioraMT++;
+    });
+
+    document.getElementById('kpiLP_Abaixo').innerHTML = `${abaixoLP} (${total?Math.round((abaixoLP/total)*100):0}%)`;
+    document.getElementById('kpiLP_Farol').innerHTML = `<span class="farol f-verde"></span>${melhoraLP} <span class="farol f-amarelo"></span>${estagnouLP} <span class="farol f-vermelho"></span>${pioraLP}`;
+    const perfilLP = abaixoLP/total > 0.5 ? "Crítico (>50% abaixo)" : "Estável (<50% abaixo)";
+    const perfilLPElem = document.getElementById('kpiLP_Perfil');
+    perfilLPElem.innerText = perfilLP;
+    perfilLPElem.style.color = perfilLP.includes('Crítico') ? '#ef4444' : '#22c55e';
+
+    document.getElementById('kpiMT_Abaixo').innerHTML = `${abaixoMT} (${total?Math.round((abaixoMT/total)*100):0}%)`;
+    document.getElementById('kpiMT_Farol').innerHTML = `<span class="farol f-verde"></span>${melhoraMT} <span class="farol f-amarelo"></span>${estagnouMT} <span class="farol f-vermelho"></span>${pioraMT}`;
+    const perfilMT = abaixoMT/total > 0.5 ? "Crítico (>50% abaixo)" : "Estável (<50% abaixo)";
+    const perfilMTElem = document.getElementById('kpiMT_Perfil');
+    perfilMTElem.innerText = perfilMT;
+    perfilMTElem.style.color = perfilMT.includes('Crítico') ? '#ef4444' : '#22c55e';
+
+    // TABELA DETALHAMENTO CORRIGIDA
+    const tbody = document.getElementById('dashTableBody');
+    tbody.innerHTML = data.map(d => `
+      <tr>
+        <td>${d.escola}<br><small>${d.anoSerie} - ${d.turma}</small></td>
+        <td>${d.nome || '--'}</td>
+        <td>${d.addLPeq || '-'}</td>
+        <td><span class="badge bg-${(d.addLPstatus||'').toLowerCase().replace(/ /g,'').replace('á','a').replace('ó','o').replace('ç','c')}">${d.addLPstatus||'?'}</span></td>
+        <td><span class="farol ${d.farolLP.cor}"></span> ${d.farolLP.texto}</td>
+        <td>${d.addMTeq || '-'}</td>
+        <td><span class="badge bg-${(d.addMTstatus||'').toLowerCase().replace(/ /g,'').replace('á','a').replace('ó','o').replace('ç','c')}">${d.addMTstatus||'?'}</span></td>
+        <td><span class="farol ${d.farolMT.cor}"></span> ${d.farolMT.texto}</td>
+        <td>${d.ppLP ?? '-'}%</td>
+        <td>${d.ppMT ?? '-'}%</td>
+      </tr>
+    `).join('');
+
+    const statusCountLP = { "Abaixo do Básico":0, "Básico":0, "Proficiente":0 };
+    const statusCountMT = { "Abaixo do Básico":0, "Básico":0, "Proficiente":0 };
+    data.forEach(d => {
+      if(d.addLPstatus) statusCountLP[d.addLPstatus]++;
+      if(d.addMTstatus) statusCountMT[d.addMTstatus]++;
+    });
+
+    if (chartStatusLP) chartStatusLP.destroy();
+    if (chartStatusMT) chartStatusMT.destroy();
+    if (chartMediaLP) chartMediaLP.destroy();
+    if (chartMediaMT) chartMediaMT.destroy();
+
+    chartStatusLP = new Chart(document.getElementById('chartStatusLP'), {
+      type: 'doughnut',
+      data: { labels: Object.keys(statusCountLP), datasets: [{ data: Object.values(statusCountLP), backgroundColor: ['#ef4444','#eab308','#22c55e'] }] }
+    });
+    chartStatusMT = new Chart(document.getElementById('chartStatusMT'), {
+      type: 'doughnut',
+      data: { labels: Object.keys(statusCountMT), datasets: [{ data: Object.values(statusCountMT), backgroundColor: ['#ef4444','#eab308','#22c55e'] }] }
+    });
+
+    const mediaLP = data.reduce((acc,d)=>acc+(parseFloat(d.ppLP)||0),0)/(data.length||1);
+    const mediaMT = data.reduce((acc,d)=>acc+(parseFloat(d.ppMT)||0),0)/(data.length||1);
+    chartMediaLP = new Chart(document.getElementById('chartMediaLP'), {
+      type: 'bar',
+      data: { labels: ['LP'], datasets: [{ label: '% Acertos', data: [mediaLP], backgroundColor: '#1a56db' }] },
+      options: { scales: { y: { max: 100, title: { display: true, text: 'Percentual (%)' } } } }
+    });
+    chartMediaMT = new Chart(document.getElementById('chartMediaMT'), {
+      type: 'bar',
+      data: { labels: ['MT'], datasets: [{ label: '% Acertos', data: [mediaMT], backgroundColor: '#f59e0b' }] },
+      options: { scales: { y: { max: 100, title: { display: true, text: 'Percentual (%)' } } } }
+    });
+
+    const melhoraLPList = data.filter(d => d.farolLP.texto === 'Melhora').map(d => d.nome || '?');
+    const melhoraMTList = data.filter(d => d.farolMT.texto === 'Melhora').map(d => d.nome || '?');
+    const melhoraAmbas = data.filter(d => d.farolLP.texto === 'Melhora' && d.farolMT.texto === 'Melhora').map(d => d.nome || '?');
+    document.getElementById('melhoraLPList').innerHTML = melhoraLPList.length ? melhoraLPList.map(n => `<span class="student-tag">${n}</span>`).join('') : '<span style="color:#64748b">Nenhum estudante</span>';
+    document.getElementById('melhoraMTList').innerHTML = melhoraMTList.length ? melhoraMTList.map(n => `<span class="student-tag">${n}</span>`).join('') : '<span style="color:#64748b">Nenhum estudante</span>';
+    document.getElementById('melhoraAmbasList').innerHTML = melhoraAmbas.length ? melhoraAmbas.map(n => `<span class="student-tag">${n}</span>`).join('') : '<span style="color:#64748b">Nenhum estudante</span>';
+  }
+
+  // ========== CRUD COM TABELA DE REGISTROS CORRIGIDA ==========
+  let todosRegistros = [];
+  async function loadCRUD() {
+    const snap = await db.collection('ure_caieiras').orderBy('updatedAt', 'desc').get();
+    todosRegistros = [];
+    snap.forEach(doc => { todosRegistros.push({ id: doc.id, ...doc.data() }); });
+    filtrarRegistros();
+  }
+
+  function filtrarRegistros() {
+    const escola = document.getElementById('filtroRegistroEscolaInput').value;
+    const ano = document.getElementById('filtroRegistroAnoInput').value;
+    const turma = document.getElementById('filtroRegistroTurmaInput').value;
+    const filtrados = todosRegistros.filter(r => {
+      if(escola && !matchesFilter(r.escola, escola)) return false;
+      if(ano && !matchesFilter(r.anoSerie, ano)) return false;
+      if(turma && !matchesFilter(r.turma, turma)) return false;
+      return true;
+    });
+    const tbody = document.getElementById('crudTableBody');
+    if(filtrados.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="10">Nenhum registro encontrado.</td></tr>';
+      return;
+    }
+    let html = '';
+    filtrados.forEach(r => {
+      const lpClass = `bg-${(r.addLPstatus||'').toLowerCase().replace(/ /g,'').replace('á','a').replace('ó','o').replace('ç','c')}`;
+      const mtClass = `bg-${(r.addMTstatus||'').toLowerCase().replace(/ /g,'').replace('á','a').replace('ó','o').replace('ç','c')}`;
+      html += `
+        <tr>
+          <td>${r.escola || ''}</td>
+          <td>${r.anoSerie || ''}</td>
+          <td>${r.turma || ''}</td>
+          <td>${r.professor || ''}</td>
+          <td>${r.nome || ''}</td>
+          <td class="badge ${lpClass}">${r.addLPstatus || '❓'}</td>
+          <td class="badge ${mtClass}">${r.addMTstatus || '❓'}</td>
+          <td>${r.ppLP || ''}%</td>
+          <td>${r.ppMT || ''}%</td>
+          <td>
+            <button class="btn" onclick="editDoc('${r.id}')" style="padding:4px 12px;"><i class="fas fa-edit"></i> Editar</button>
+            <button class="btn btn-del" onclick="delDoc('${r.id}')" style="padding:4px 12px;"><i class="fas fa-trash"></i> Excluir</button>
+          </td>
+        </tr>
+      `;
+    });
+    tbody.innerHTML = html;
+  }
+
+  function limparFiltrosRegistros() {
+    document.getElementById('filtroRegistroEscolaInput').value = '';
+    document.getElementById('filtroRegistroAnoInput').value = '';
+    document.getElementById('filtroRegistroTurmaInput').value = '';
+    filtrarRegistros();
+  }
+
+  const studentForm = document.getElementById('studentForm');
+  studentForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('docId').value;
+    const payload = {
+      escola: document.getElementById('sEscola').value,
+      anoSerie: document.getElementById('sAno').value,
+      turma: document.getElementById('sTurma').value,
+      professor: document.getElementById('sProfessor').value,
+      nome: document.getElementById('sNome').value,
+      addLPeq: document.getElementById('sAddLPeq').value,
+      addLPstatus: document.getElementById('sAddLPstatus').value,
+      addMTeq: document.getElementById('sAddMTeq').value,
+      addMTstatus: document.getElementById('sAddMTstatus').value,
+      ppLP: document.getElementById('sPPLP').value,
+      ppMT: document.getElementById('sPPMT').value,
+      obs: document.getElementById('sObs').value,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    if(!payload.addLPstatus || !payload.addMTstatus) { showToast("Selecione os status de ADD."); return; }
+    try {
+      if(id) await db.collection('ure_caieiras').doc(id).update(payload);
+      else await db.collection('ure_caieiras').add(payload);
+      showToast(id ? "✅ Atualizado!" : "✅ Salvo!");
+      resetForm();
+      await loadCRUD();
+      await loadDashboard();
+    } catch(err) { showToast("❌ Erro: " + err.message); }
+  });
+
+  async function editDoc(id) {
+    const snap = await db.collection('ure_caieiras').doc(id).get();
+    const d = snap.data();
+    document.getElementById('docId').value = id;
+    document.getElementById('sEscola').value = d.escola || '';
+    document.getElementById('sAno').value = d.anoSerie || '';
+    document.getElementById('sTurma').value = d.turma || '';
+    document.getElementById('sProfessor').value = d.professor || '';
+    document.getElementById('sNome').value = d.nome || '';
+    document.getElementById('sAddLPeq').value = d.addLPeq || '';
+    document.getElementById('sAddLPstatus').value = d.addLPstatus || '';
+    document.getElementById('sAddMTeq').value = d.addMTeq || '';
+    document.getElementById('sAddMTstatus').value = d.addMTstatus || '';
+    document.getElementById('sPPLP').value = d.ppLP || '';
+    document.getElementById('sPPMT').value = d.ppMT || '';
+    document.getElementById('sObs').value = d.obs || '';
+    document.getElementById('formTitle').innerHTML = '<i class="fas fa-edit"></i> Editando Registro';
+    window.scrollTo(0,0);
+  }
+
+  function delDoc(id) {
+    if(confirm("Excluir permanentemente?")) {
+      db.collection('ure_caieiras').doc(id).delete().then(() => { showToast("🗑️ Excluído!"); loadCRUD(); loadDashboard(); });
+    }
+  }
+
+  function resetForm() {
+    studentForm.reset();
+    document.getElementById('docId').value = "";
+    document.getElementById('formTitle').innerHTML = '<i class="fas fa-plus-circle"></i> Novo Registro';
+  }
+
+  async function inserirEmLote() {
+    const raw = document.getElementById('bulkData').value;
+    if(!raw.trim()) { showToast("Cole os dados."); return; }
+    const lines = raw.split(/\r?\n/).filter(l => l.trim() !== "");
+    let success = 0, error = 0;
+    for(let line of lines) {
+      const cols = line.split(',').map(c => c.trim());
+      if(cols.length < 12) { error++; continue; }
+      const [escola, anoSerie, turma, professor, nome, eqLP, statusLP, eqMT, statusMT, ppLP, ppMT, obs] = cols;
+      if(!statusLP || !statusMT) { error++; continue; }
+      if(!["Abaixo do Básico","Básico","Proficiente"].includes(statusLP) || !["Abaixo do Básico","Básico","Proficiente"].includes(statusMT)) { error++; continue; }
+      try {
+        await db.collection('ure_caieiras').add({ escola, anoSerie, turma, professor, nome, addLPeq: eqLP, addLPstatus: statusLP, addMTeq: eqMT, addMTstatus: statusMT, ppLP, ppMT, obs, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+        success++;
+      } catch(e) { error++; }
+    }
+    document.getElementById('loteFeedback').innerHTML = `✅ ${success} inseridos, ❌ ${error} com erro.`;
+    showToast(`${success} inseridos.`);
+    await loadCRUD();
+    await loadDashboard();
+    if(success > 0) document.getElementById('bulkData').value = "";
+  }
+
+  function limparCampoLote() { document.getElementById('bulkData').value = ""; document.getElementById('loteFeedback').innerHTML = ""; }
+
+  // ========== DESCRITOR ==========
+  async function carregarDescritor() {
+    const e = document.getElementById('descritorEscola').value;
+    const a = document.getElementById('descritorAno').value;
+    const t = document.getElementById('descritorTurma').value;
+    if(!e || !a || !t) { document.getElementById('descritorTexto').value = ''; return; }
+    const key = `${e}|${a}|${t}`;
+    const doc = await db.collection('descritores_prova_paulista').doc(key).get();
+    document.getElementById('descritorTexto').value = doc.exists ? doc.data().texto : '';
+  }
+
+  async function salvarDescritor() {
+    const e = document.getElementById('descritorEscola').value;
+    const a = document.getElementById('descritorAno').value;
+    const t = document.getElementById('descritorTurma').value;
+    const texto = document.getElementById('descritorTexto').value;
+    if(!e || !a || !t) { showToast("Selecione escola, ano e turma."); return; }
+    const key = `${e}|${a}|${t}`;
+    await db.collection('descritores_prova_paulista').doc(key).set({ texto, escola:e, ano:a, turma:t, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+    showToast("Descritor salvo!");
+    recarregarListaDescritores();
+  }
+
+  async function recarregarListaDescritores() {
+    const snap = await db.collection('descritores_prova_paulista').get();
+    const select = document.getElementById('listaDescritores');
+    select.innerHTML = '<option value="">-- Selecione um descritor para editar --</option>';
+    snap.forEach(doc => {
+      const data = doc.data();
+      const opt = document.createElement('option');
+      opt.value = doc.id;
+      opt.textContent = `${data.escola} | ${data.ano} | ${data.turma}`;
+      opt.setAttribute('data-escola', data.escola);
+      opt.setAttribute('data-ano', data.ano);
+      opt.setAttribute('data-turma', data.turma);
+      opt.setAttribute('data-texto', data.texto);
+      select.appendChild(opt);
+    });
+  }
+
+  function carregarDescritorPorSelecao() {
+    const select = document.getElementById('listaDescritores');
+    const opt = select.options[select.selectedIndex];
+    if(!opt.value) return;
+    document.getElementById('descritorEscola').value = opt.getAttribute('data-escola');
+    document.getElementById('descritorAno').value = opt.getAttribute('data-ano');
+    document.getElementById('descritorTurma').value = opt.getAttribute('data-turma');
+    document.getElementById('descritorTexto').value = opt.getAttribute('data-texto') || '';
+    carregarDescritor();
+  }
+
+  // ========== BOLETIM (FUNCIONAL) ==========
+  let descritorBoletimGlobal = "";
+  async function carregarDescritorBoletim() {
+    const e = document.getElementById('boletimEscolaInput').value;
+    const a = document.getElementById('boletimAnoInput').value;
+    const t = document.getElementById('boletimTurmaInput').value;
+    if(!e || !a || !t) { descritorBoletimGlobal = ""; return; }
+    const key = `${e}|${a}|${t}`;
+    const doc = await db.collection('descritores_prova_paulista').doc(key).get();
+    descritorBoletimGlobal = doc.exists ? doc.data().texto : "Não registrado";
+  }
+
+  async function gerarBoletim() {
+    const esc = document.getElementById('boletimEscolaInput').value;
+    const ano = document.getElementById('boletimAnoInput').value;
+    const turma = document.getElementById('boletimTurmaInput').value;
+    if(!esc || !ano || !turma) { showToast("Selecione escola, ano e turma."); return; }
+    await carregarDescritorBoletim();
+    const snap = await db.collection('ure_caieiras').where('escola','==',esc).where('anoSerie','==',ano).where('turma','==',turma).get();
+    const data = [];
+    let total = snap.size;
+    let abaixoLP = 0, abaixoMT = 0;
+    let melhoraLP = 0, estagnouLP = 0, pioraLP = 0;
+    let melhoraMT = 0, estagnouMT = 0, pioraMT = 0;
+
+    snap.forEach(doc => {
+      const d = doc.data();
+      const flp = getFarol(d.addLPstatus, d.ppLP);
+      const fmt = getFarol(d.addMTstatus, d.ppMT);
+      d.farolLP = flp; d.farolMT = fmt;
+      data.push(d);
+      if(d.addLPstatus === "Abaixo do Básico") abaixoLP++;
+      if(d.addMTstatus === "Abaixo do Básico") abaixoMT++;
+      if(flp.texto === 'Melhora') melhoraLP++;
+      else if(flp.texto === 'Estagnou') estagnouLP++;
+      else if(flp.texto === 'Piora') pioraLP++;
+      if(fmt.texto === 'Melhora') melhoraMT++;
+      else if(fmt.texto === 'Estagnou') estagnouMT++;
+      else if(fmt.texto === 'Piora') pioraMT++;
+    });
+
+    const percLP = total ? Math.round((abaixoLP/total)*100) : 0;
+    const percMT = total ? Math.round((abaixoMT/total)*100) : 0;
+    const perfilLP = abaixoLP/total > 0.5 ? "Crítico (>50% abaixo)" : "Estável (<50% abaixo)";
+    const perfilMT = abaixoMT/total > 0.5 ? "Crítico (>50% abaixo)" : "Estável (<50% abaixo)";
+
+    const win = window.open();
+    win.document.write(`
+      <!DOCTYPE html>
+      <html>
+      <head><meta charset="UTF-8"><title>Boletim - ${esc} - ${ano} - Turma ${turma}</title>
+      <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+      <style>
+        body{font-family:'Inter',sans-serif;padding:2rem;}
+        .header{text-align:center;border-bottom:2px solid #d32f2f;}
+        .kpi-grid{display:flex;flex-wrap:wrap;gap:1rem;margin:1rem 0;}
+        .kpi-card{background:#f8fafc;border-radius:20px;padding:1rem;text-align:center;flex:1; min-width:200px;}
+        table{width:100%;border-collapse:collapse;}
+        th{background:#0a2f6c;color:white;padding:0.5rem;}
+        td{padding:0.5rem;border-bottom:1px solid #ccc;}
+        .badge{padding:0.2rem 0.5rem;border-radius:20px;color:white;display:inline-block;}
+        .bg-abaixodobásico{background:#ef4444;}
+        .bg-básico{background:#eab308;color:#1f2937;}
+        .bg-proficiente{background:#22c55e;}
+        .farol{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;}
+        .f-verde{background:#22c55e;}.f-amarelo{background:#eab308;}.f-vermelho{background:#ef4444;}
+        @media print { .no-print { display: none; } }
+      </style>
+      </head>
+      <body>
+        <div class="no-print" style="text-align:right; margin-bottom:1rem;"><button onclick="window.print()" style="padding:6px 12px;">🖨️ Imprimir</button></div>
+        <div class="header"><h1>URE-CAIEIRAS - Boletim</h1><p>ADD vs Prova Paulista (1º Bim)</p></div>
+        <div><strong>Escola:</strong> ${esc} | <strong>Ano:</strong> ${ano} | <strong>Turma:</strong> ${turma} | <strong>Data:</strong> ${new Date().toLocaleDateString()}</div>
+        <div class="kpi-grid">
+          <div class="kpi-card"><h3>Língua Portuguesa</h3>
+            <div><strong>Abaixo do Básico:</strong> ${abaixoLP} (${percLP}%)</div>
+            <div><strong>Farol:</strong> 🟢${melhoraLP} 🟡${estagnouLP} 🔴${pioraLP}</div>
+            <div><strong>Perfil:</strong> ${perfilLP}</div>
+          </div>
+          <div class="kpi-card"><h3>Matemática</h3>
+            <div><strong>Abaixo do Básico:</strong> ${abaixoMT} (${percMT}%)</div>
+            <div><strong>Farol:</strong> 🟢${melhoraMT} 🟡${estagnouMT} 🔴${pioraMT}</div>
+            <div><strong>Perfil:</strong> ${perfilMT}</div>
+          </div>
+          <div class="kpi-card"><h3>Total de Alunos</h3><div>${total}</div></div>
+        </div>
+        <div style="background:#fef9e3;padding:0.8rem;"><strong>📉 Descritor menor acerto:</strong> ${descritorBoletimGlobal}</div>
+        <h3>Detalhamento</h3>
+        <table>
+          <thead><tr><th>Estudante</th><th>ADD LP</th><th>Farol LP</th><th>PP LP%</th><th>ADD MT</th><th>Farol MT</th><th>PP MT%</th></tr></thead>
+          <tbody>${data.map(d => `
+            <tr>
+              <td>${d.nome||'--'}</td>
+              <td><span class="badge bg-${(d.addLPstatus||'').toLowerCase().replace(/ /g,'').replace('á','a').replace('ó','o').replace('ç','c')}">${d.addLPstatus||'?'}</span></td>
+              <td><span class="farol ${d.farolLP.cor}"></span> ${d.farolLP.texto}</td>
+              <td>${d.ppLP??'-'}%</td>
+              <td><span class="badge bg-${(d.addMTstatus||'').toLowerCase().replace(/ /g,'').replace('á','a').replace('ó','o').replace('ç','c')}">${d.addMTstatus||'?'}</span></td>
+              <td><span class="farol ${d.farolMT.cor}"></span> ${d.farolMT.texto}</td>
+              <td>${d.ppMT??'-'}%</td>
+            </tr>
+          `).join('')}</tbody>
+        </table>
+        <footer style="margin-top:2rem;text-align:center;">URE-CAIEIRAS - ADD vs Prova Paulista 1º Bim</footer>
+      </body>
+      </html>
+    `);
+    win.document.close();
+  }
+
+  // ========== PLANOS DE INTERVENÇÃO ==========
+  let todosPlanos = [];
+  async function carregarPlanos() {
+    const snap = await db.collection('planos_intervencao').orderBy('updatedAt','desc').get();
+    todosPlanos = [];
+    snap.forEach(doc => { todosPlanos.push({ id: doc.id, ...doc.data() }); });
+    filtrarPlanos();
+  }
+
+  function filtrarPlanos() {
+    const escola = document.getElementById('filtroPlanoEscolaInput').value;
+    const ano = document.getElementById('filtroPlanoAnoInput').value;
+    const turma = document.getElementById('filtroPlanoTurmaInput').value;
+    const filtrados = todosPlanos.filter(p => {
+      if(escola && !matchesFilter(p.escola, escola)) return false;
+      if(ano && !matchesFilter(p.anoSerie, ano)) return false;
+      if(turma && !matchesFilter(p.turma, turma)) return false;
+      return true;
+    });
+    const tbody = document.getElementById('intervencaoTableBody');
+    if(filtrados.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8">Nenhum plano encontrado.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = filtrados.map(p => `
+      <tr>
+        <td>${p.escola || ''}</td>
+        <td>${p.anoSerie || ''}</td>
+        <td>${p.turma || ''}</td>
+        <td>${p.professor || ''}</td>
+        <td>${p.disciplina || ''}</td>
+        <td>${p.descritor || ''}</td>
+        <td>${p.dataInicio || ''} até ${p.dataFim || ''}</td>
+        <td>
+          <button class="btn" onclick="editarPlano('${p.id}')" style="padding:4px 12px;"><i class="fas fa-edit"></i> Editar</button>
+          <button class="btn btn-del" onclick="excluirPlano('${p.id}')" style="padding:4px 12px;"><i class="fas fa-trash"></i> Excluir</button>
+          <button class="btn" onclick="gerarPDFPlano('${p.id}')" style="background:#2c5f8a; padding:4px 12px;"><i class="fas fa-file-pdf"></i> PDF</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function limparFiltrosPlanos() {
+    document.getElementById('filtroPlanoEscolaInput').value = '';
+    document.getElementById('filtroPlanoAnoInput').value = '';
+    document.getElementById('filtroPlanoTurmaInput').value = '';
+    filtrarPlanos();
+  }
+
+  async function editarPlano(id) {
+    const doc = await db.collection('planos_intervencao').doc(id).get();
+    const p = doc.data();
+    document.getElementById('intervencaoId').value = id;
+    document.getElementById('iEscola').value = p.escola || '';
+    document.getElementById('iAno').value = p.anoSerie || '';
+    document.getElementById('iTurma').value = p.turma || '';
+    document.getElementById('iProfessor').value = p.professor || '';
+    document.getElementById('iDisciplina').value = p.disciplina || '';
+    document.getElementById('iDescritor').value = p.descritor || '';
+    document.getElementById('iAula').value = p.aulaRelacionada || '';
+    document.getElementById('iAprendizagem').value = p.aprendizagemEssencial || '';
+    document.getElementById('iDataInicio').value = p.dataInicio || '';
+    document.getElementById('iDataFim').value = p.dataFim || '';
+    document.getElementById('iDescricao').value = p.descricao || '';
+    atualizarContador();
+    window.scrollTo(0,0);
+  }
+
+  function excluirPlano(id) {
+    if(confirm("Excluir este plano?")) {
+      db.collection('planos_intervencao').doc(id).delete().then(() => { showToast("Excluído!"); carregarPlanos(); });
+    }
+  }
+
+  async function gerarPDFPlano(id) {
+    const doc = await db.collection('planos_intervencao').doc(id).get();
+    const p = doc.data();
+    const win = window.open();
+    win.document.write(`
+      <!DOCTYPE html>
+      <html>
+      <head><meta charset="UTF-8"><title>Plano de Intervenção - ${p.escola} - ${p.anoSerie} - ${p.turma}</title>
+      <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+      <style>
+        body{font-family:'Inter',sans-serif;padding:2rem;}
+        .header{text-align:center;border-bottom:2px solid #d32f2f;margin-bottom:2rem;}
+        .info{background:#f1f5f9;padding:1rem;border-radius:16px;margin-bottom:1.5rem;}
+        .field{margin-bottom:0.8rem;}
+        .label{font-weight:600;color:#0a2f6c;}
+        .content{white-space:pre-wrap;background:#fefce8;padding:1rem;border-radius:16px;}
+        footer{margin-top:2rem;text-align:center;font-size:0.8rem;color:#64748b;}
+      </style>
+      </head>
+      <body>
+        <div class="header"><h1>URE-CAIEIRAS - Plano de Intervenção (Dia D)</h1><p>ADD vs Prova Paulista 1º Bimestre</p></div>
+        <div class="info">
+          <div class="field"><span class="label">Escola:</span> ${p.escola||''}</div>
+          <div class="field"><span class="label">Ano/Série:</span> ${p.anoSerie||''}</div>
+          <div class="field"><span class="label">Turma:</span> ${p.turma||''}</div>
+          <div class="field"><span class="label">Professor:</span> ${p.professor||''}</div>
+          <div class="field"><span class="label">Disciplina:</span> ${p.disciplina||''}</div>
+          <div class="field"><span class="label">Descritor de menor acerto:</span> ${p.descritor||''}</div>
+          <div class="field"><span class="label">Aula relacionada:</span> ${p.aulaRelacionada||''}</div>
+          <div class="field"><span class="label">Aprendizagem essencial:</span> ${p.aprendizagemEssencial||''}</div>
+          <div class="field"><span class="label">Período de execução:</span> ${p.dataInicio||''} até ${p.dataFim||''}</div>
+        </div>
+        <div class="field"><span class="label">Descrição do Plano:</span></div>
+        <div class="content">${p.descricao||''}</div>
+        <footer>Documento gerado pelo Sistema URE-CAIEIRAS em ${new Date().toLocaleString()}</footer>
+      </body>
+      </html>
+    `);
+    win.document.close();
+    win.print();
+  }
+
+  const planoForm = document.getElementById('intervencaoForm');
+  planoForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('intervencaoId').value;
+    const dados = {
+      escola: document.getElementById('iEscola').value,
+      anoSerie: document.getElementById('iAno').value,
+      turma: document.getElementById('iTurma').value,
+      professor: document.getElementById('iProfessor').value,
+      disciplina: document.getElementById('iDisciplina').value,
+      descritor: document.getElementById('iDescritor').value,
+      aulaRelacionada: document.getElementById('iAula').value,
+      aprendizagemEssencial: document.getElementById('iAprendizagem').value,
+      dataInicio: document.getElementById('iDataInicio').value,
+      dataFim: document.getElementById('iDataFim').value,
+      descricao: document.getElementById('iDescricao').value,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    if(new Date(dados.dataInicio) > new Date(dados.dataFim)) { showToast("Data de início > data de fim."); return; }
+    if(!dados.descricao.trim()) { showToast("Preencha a descrição."); return; }
+    try {
+      if(id) await db.collection('planos_intervencao').doc(id).update(dados);
+      else await db.collection('planos_intervencao').add(dados);
+      showToast(id ? "Plano atualizado!" : "Plano salvo!");
+      resetIntervencaoForm();
+      carregarPlanos();
+    } catch(err) { showToast("Erro: " + err.message); }
+  });
+
+  function resetIntervencaoForm() {
+    planoForm.reset();
+    document.getElementById('intervencaoId').value = "";
+    document.getElementById('iDescricao').value = "";
+    atualizarContador();
+  }
+
+  function atualizarContador() {
+    const textarea = document.getElementById('iDescricao');
+    const contador = document.getElementById('caracteresRestantes');
+    if(textarea && contador) contador.textContent = 1000 - textarea.value.length;
+  }
+
+  function inserirModeloDescricao() {
+    const modelo = `1) Objetivo:
+Desenvolver a capacidade de identificar a posição de números naturais (unidades, dezenas e centenas) em retas numéricas com diferentes escalas.
+
+2) Habilidade: EF06MA01
+
+3) Aula do Material Digital: 07
+
+4) Questão/Cor da prova: 34/Roxa
+
+5) Desenvolvimento:
+5.1) Exploração: Iniciar com uma reta física (fita métrica ou desenhada no chão) para visualizar distâncias e intervalos.
+5.2) Desafio de Escala: Apresentar retas onde os intervalos variam (de 1 em 1, 10 em 10 e 100 em 100). Os alunos devem identificar o "passo" da reta antes de marcar o número solicitado.
+5.3) Atividade Prática: Localizar números específicos como 23, 150 e 487, justificando a posição entre quais dezenas ou centenas eles se encontram.
+
+6) Avaliação:
+Observação da precisão na localização dos pontos e resolução de situação-problema envolvendo estimativa de valores em pontos não numerados da reta.`;
+    document.getElementById('iDescricao').value = modelo;
+    atualizarContador();
+  }
+
+  // ========== NAVEGAÇÃO ==========
+  function switchTab(tabId) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    document.querySelector(`.tab-btn[data-tab="${tabId}"]`).classList.add('active');
+    if(tabId === 'dashboard') loadDashboard();
+    else if(tabId === 'meta') { loadCRUD(); recarregarListaDescritores(); }
+    else if(tabId === 'intervencao') carregarPlanos();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.innerText = msg;
+    t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 3000);
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab'))));
+  document.getElementById('descritorEscola').addEventListener('change', carregarDescritor);
+  document.getElementById('descritorAno').addEventListener('change', carregarDescritor);
+  document.getElementById('descritorTurma').addEventListener('change', carregarDescritor);
+  document.getElementById('iDescricao').addEventListener('input', atualizarContador);
+
+  initDropdowns();
+  preencherDatalists();
+  loadCRUD();
+  loadDashboard();
+  recarregarListaDescritores();
+  carregarPlanos();
+</script>
+</body>
+</html>
